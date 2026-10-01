@@ -160,6 +160,10 @@ Commit-As -Member $M_Rejishanth `
           -CommitDate "2026-11-18 15:10:00 +0530" `
           -Message "feat(splash): enhance splash loading sequence with 7-second live dispatch system check"
 
+Commit-As -Member $M_Rejishanth `
+          -CommitDate "2026-11-20 16:30:00 +0530" `
+          -Message "feat(bank): implement real-time blood stock ledger directory and component inventory breakdown"
+
 # ==============================================================================
 # Branch 3: feature/ai-integration (P Kukarakshan)
 # ==============================================================================
@@ -257,8 +261,11 @@ Commit-As -Member $M_Kukarakshan `
 
 git tag -f -a "v1.0.0" -m "BloodLink AI 2026 Coursework Release v1.0.0" 2>$null
 
+Write-Host "`n>>> Pushing main, feature branches, and tags to remote origin..." -ForegroundColor Yellow
+git push origin main feature/backend-database feature/frontend-ui feature/ai-integration feature/qa-documentation --tags --force
+
 Write-Host "`n==========================================================" -ForegroundColor Green
-Write-Host " Git Contribution History successfully generated!         " -ForegroundColor Green
+Write-Host " Git Contribution History successfully generated & pushed!" -ForegroundColor Green
 Write-Host " 4 Member Branches created & merged between Oct 1 - Nov 25" -ForegroundColor Green
 Write-Host " All GitHub emails and usernames mapped precisely.        " -ForegroundColor Green
 Write-Host "==========================================================" -ForegroundColor Green

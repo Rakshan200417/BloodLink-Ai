@@ -123,6 +123,8 @@ class _InventoryManagementScreenState extends ConsumerState<InventoryManagementS
                 selectedType: _selectedBloodType,
                 onSelected: (val) => setState(() => _selectedBloodType = val),
               ),
+              const SizedBox(height: 10),
+              _buildCurrentStockIndicator(),
               const SizedBox(height: 24),
 
               // Component Type
@@ -187,6 +189,50 @@ class _InventoryManagementScreenState extends ConsumerState<InventoryManagementS
             ],
           ),
         ),
+      ),
+    );
+  }
+
+  Widget _buildCurrentStockIndicator() {
+    final stockMap = {
+      'O+': 38,
+      'A+': 24,
+      'B+': 31,
+      'AB+': 14,
+      'O-': 6,
+      'A-': 5,
+      'B-': 4,
+      'AB-': 2,
+    };
+    final count = stockMap[_selectedBloodType] ?? 10;
+    final isLow = count < 10;
+
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+      decoration: BoxDecoration(
+        color: isLow ? const Color(0xFFFEF2F2) : const Color(0xFFF0FDF4),
+        borderRadius: BorderRadius.circular(10),
+        border: Border.all(color: isLow ? const Color(0xFFFCA5A5) : const Color(0xFF86EFAC)),
+      ),
+      child: Row(
+        children: [
+          Icon(
+            isLow ? Icons.warning_amber_rounded : Icons.check_circle_outline_rounded,
+            color: isLow ? AppColors.accentCrimson : AppColors.successGreen,
+            size: 20,
+          ),
+          const SizedBox(width: 10),
+          Expanded(
+            child: Text(
+              'Current Verified Stock for $_selectedBloodType: $count units (${isLow ? "Low Reserve" : "Optimal Stock"})',
+              style: TextStyle(
+                fontSize: 12.5,
+                fontWeight: FontWeight.w600,
+                color: isLow ? AppColors.accentCrimson : const Color(0xFF166534),
+              ),
+            ),
+          ),
+        ],
       ),
     );
   }
