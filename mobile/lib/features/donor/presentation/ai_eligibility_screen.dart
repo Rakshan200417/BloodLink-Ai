@@ -342,7 +342,7 @@ class _AiEligibilityScreenState extends ConsumerState<AiEligibilityScreen> {
                                 const Icon(Icons.auto_awesome, size: 16, color: AppColors.aiIntelligence),
                                 const SizedBox(width: 6),
                                 Text(
-                                  'Gemini AI Advisory & Clearance Notes',
+                                  'BloodLink AI Advisory & Clearance Notes',
                                   style: AppTextStyles.caption.copyWith(
                                     color: (_result!.isEligible) ? const Color(0xFF15803D) : const Color(0xFFB45309),
                                     fontWeight: FontWeight.bold,

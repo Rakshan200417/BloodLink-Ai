@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_text_styles.dart';
+import '../../../core/utils/phone_launcher.dart';
 
 class DonorContactScreen extends StatelessWidget {
   final String donorName;
@@ -342,6 +343,7 @@ class DonorContactScreen extends StatelessWidget {
                       height: 52,
                       child: ElevatedButton.icon(
                         onPressed: () {
+                          PhoneLauncher.makeCall(displayPhone);
                           ScaffoldMessenger.of(context).showSnackBar(
                             SnackBar(
                               content: Text('Dialing $donorName ($displayPhone)...'),
@@ -467,9 +469,10 @@ class DonorContactScreen extends StatelessWidget {
                       ),
                       child: TextButton.icon(
                         onPressed: () {
+                          PhoneLauncher.makeCall('1990');
                           ScaffoldMessenger.of(context).showSnackBar(
                             const SnackBar(
-                              content: Text('Calling National Blood Transfusion Helpline: 011 269 1111'),
+                              content: Text('Dialing 1990 National Emergency Ambulance & Blood Service...'),
                               backgroundColor: Color(0xFFE11D48),
                             ),
                           );

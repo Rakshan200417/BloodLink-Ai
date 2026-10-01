@@ -7,6 +7,7 @@ import lk.bloodlink.model.enums.RequestStatus;
 import lk.bloodlink.model.enums.UrgencyLevel;
 import lombok.*;
 import org.hibernate.annotations.CreationTimestamp;
+import org.hibernate.annotations.Type;
 import org.hibernate.annotations.UpdateTimestamp;
 import org.locationtech.jts.geom.Coordinate;
 import org.locationtech.jts.geom.GeometryFactory;
@@ -44,6 +45,7 @@ public class BloodRequest {
     private String ward;
 
     @Column(name = "hospital_location", columnDefinition = "geography", nullable = false)
+    @Type(GeographyPointType.class)
     private Point hospitalLocation;
 
     @org.hibernate.annotations.Type(BloodTypeUserType.class)

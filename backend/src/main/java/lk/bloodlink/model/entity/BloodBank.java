@@ -47,6 +47,7 @@ public class BloodBank {
     private String district;
 
     @Column(name = "location", columnDefinition = "geography", nullable = false)
+    @Type(GeographyPointType.class)
     private Point location;
 
     @Column(name = "director_name")

@@ -94,6 +94,15 @@ public class BloodRequestController {
         return ResponseEntity.ok().build();
     }
 
+    @PostMapping({"/requests/{id}/fulfill", "/requests/{id}/handover"})
+    @Operation(summary = "Confirm hospital handover and mark blood request fulfilled")
+    public ResponseEntity<Void> fulfillRequest(
+            @AuthenticationPrincipal User user,
+            @PathVariable UUID id) {
+        requestService.fulfillRequest(id, user);
+        return ResponseEntity.ok().build();
+    }
+
     @GetMapping("/appeals/nearby")
     @Operation(summary = "Get compatible open blood appeals near location")
     public ResponseEntity<List<RequestDtos.AppealDto>> getNearbyAppeals(

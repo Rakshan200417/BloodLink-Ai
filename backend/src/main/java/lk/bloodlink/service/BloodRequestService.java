@@ -192,6 +192,32 @@ public class BloodRequestService {
         }
     }
 
+    @Transactional
+    public void fulfillRequest(UUID requestId, User user) {
+        BloodRequest req = bloodRequestRepository.findById(requestId)
+                .orElseThrow(() -> new EntityNotFoundException("Request not found: " + requestId));
+        req.setStatus(RequestStatus.FULFILLED);
+        req.setUnitsFulfilled(req.getUnitsRequired());
+        bloodRequestRepository.save(req);
+
+        List<Donation> donations = donationRepository.findByRequestId(requestId);
+        for (Donation d : donations) {
+            d.setStatus(DonationStatus.COMPLETED);
+            donationRepository.save(d);
+        }
+
+        notificationService.sendToUser(
+                req.getRequester(),
+                "REQUEST_FULFILLED",
+                "Hospital Handover & Transfusion Complete",
+                "Blood units successfully delivered and verified by hospital blood bank for " + req.getPatientName(),
+                "{\"requestId\":\"" + req.getId() + "\",\"status\":\"FULFILLED\"}"
+        );
+        if (user != null) {
+            auditLogService.log(user, "FULFILL_REQUEST", "BloodRequest", requestId.toString(), null, "Transfusion completed");
+        }
+    }
+
     public List<RequestDtos.MatchResponse> getDonorAlerts(User donorUser) {
         List<RequestMatch> matches = requestMatchRepository.findByDonorUserIdAndStatus(donorUser.getId(), MatchStatus.NOTIFIED);
         return matches.stream()

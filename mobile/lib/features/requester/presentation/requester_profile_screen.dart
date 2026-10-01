@@ -33,6 +33,23 @@ class _RequesterProfileScreenState extends ConsumerState<RequesterProfileScreen>
 
     return Scaffold(
       backgroundColor: AppColors.backgroundLight,
+      bottomNavigationBar: NavigationBar(
+        selectedIndex: 3,
+        backgroundColor: Colors.white,
+        elevation: 4,
+        onDestinationSelected: (idx) {
+          if (idx == 0) context.go('/requester');
+          if (idx == 1) context.push('/new-request');
+          if (idx == 2) context.push('/facilities');
+          if (idx == 3) return;
+        },
+        destinations: const [
+          NavigationDestination(icon: Icon(Icons.dashboard_outlined), selectedIcon: Icon(Icons.dashboard, color: AppColors.primaryNavy), label: 'Home'),
+          NavigationDestination(icon: Icon(Icons.add_circle_outline), selectedIcon: Icon(Icons.add_circle, color: AppColors.accentCrimson), label: 'New Request'),
+          NavigationDestination(icon: Icon(Icons.local_hospital_outlined), selectedIcon: Icon(Icons.local_hospital, color: AppColors.primaryNavy), label: 'Blood Banks'),
+          NavigationDestination(icon: Icon(Icons.person_outline), selectedIcon: Icon(Icons.person, color: AppColors.primaryNavy), label: 'Account'),
+        ],
+      ),
       appBar: AppBar(
         title: const Text('Requester Profile & Account'),
         backgroundColor: Colors.white,
@@ -350,7 +367,7 @@ class _RequesterProfileScreenState extends ConsumerState<RequesterProfileScreen>
           );
         },
         loading: () => const Center(child: Padding(padding: EdgeInsets.all(12), child: CircularProgressIndicator())),
-        error: (_, __) => Column(
+        error: (_, _) => Column(
           children: [
             const Icon(Icons.info_outline, color: AppColors.textSecondary, size: 24),
             const SizedBox(height: 6),

@@ -19,14 +19,33 @@ class BankRepository {
     required String reason,
     String? batchNumber,
   }) async {
+    final mappedReason = switch (reason) {
+      'ROUTINE_DONATION' => 'DONATION',
+      'EMERGENCY_DISPATCH' => 'TRANSFUSION',
+      'EXPIRED_DISPOSAL' => 'EXPIRY',
+      'QA_QUARANTINE' => 'ADJUSTMENT',
+      'TRANSFER_IN' => 'TRANSFER_IN',
+      'TRANSFER_OUT' => 'TRANSFER_OUT',
+      _ => reason,
+    };
+
+    final mappedComponent = switch (componentType) {
+      'PRBC' => 'RED_CELLS',
+      'FFP' || 'CRYOPRECIPITATE' => 'PLASMA',
+      _ => componentType,
+    };
+
     await apiClient.dio.post(
       ApiConstants.inventoryAdjust,
       data: {
         'bloodType': bloodType,
-        'componentType': componentType,
+        'component': mappedComponent,
+        'componentType': mappedComponent,
+        'delta': quantityChange,
         'quantityChange': quantityChange,
-        'reason': reason,
-        'batchNumber': ?batchNumber,
+        'reason': mappedReason,
+        'notes': batchNumber ?? '',
+        'batchNumber': batchNumber,
       },
     );
   }

@@ -4,9 +4,12 @@ import 'package:go_router/go_router.dart';
 import 'package:bloodlink_mobile/core/storage/token_storage.dart';
 import 'package:bloodlink_mobile/core/theme/app_colors.dart';
 import 'package:bloodlink_mobile/core/theme/app_text_styles.dart';
+import 'package:bloodlink_mobile/core/widgets/bloodlink_logo.dart';
 import 'package:bloodlink_mobile/core/widgets/custom_button.dart';
 import 'package:bloodlink_mobile/core/widgets/state_views.dart';
 import 'package:bloodlink_mobile/core/widgets/status_pill.dart';
+import 'package:bloodlink_mobile/core/widgets/ai_chat_floating_button.dart';
+import 'package:bloodlink_mobile/core/utils/phone_launcher.dart';
 import '../data/request_models.dart';
 import 'request_provider.dart';
 
@@ -26,6 +29,7 @@ class _RequesterHomeScreenState extends ConsumerState<RequesterHomeScreen> {
 
     return Scaffold(
       backgroundColor: AppColors.backgroundLight,
+      floatingActionButton: const AiChatFloatingButton(stakeholder: 'Requester'),
       body: SafeArea(
         child: RefreshIndicator(
           onRefresh: () async => ref.refresh(myRequestsProvider),
@@ -189,27 +193,49 @@ class _RequesterHomeScreenState extends ConsumerState<RequesterHomeScreen> {
       padding: const EdgeInsets.fromLTRB(16, 16, 16, 12),
       child: Row(
         children: [
-          Container(
-            width: 44,
-            height: 44,
-            decoration: BoxDecoration(
-              color: AppColors.primaryNavy.withValues(alpha: 0.1),
-              shape: BoxShape.circle,
-            ),
-            child: const Icon(Icons.medical_services, color: AppColors.primaryNavy, size: 24),
-          ),
+          const BloodLinkLogo(size: 40),
           const SizedBox(width: 12),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(
-                  'Patient Care Portal',
-                  style: AppTextStyles.titleMedium.copyWith(fontWeight: FontWeight.bold),
+                Row(
+                  children: [
+                    const Text(
+                      'BloodLink AI',
+                      style: TextStyle(
+                        fontWeight: FontWeight.w900,
+                        fontSize: 17,
+                        letterSpacing: -0.3,
+                        color: Color(0xFF0F172A),
+                      ),
+                    ),
+                    const SizedBox(width: 6),
+                    Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 1.5),
+                      decoration: BoxDecoration(
+                        color: const Color(0xFFDC2626).withValues(alpha: 0.1),
+                        borderRadius: BorderRadius.circular(6),
+                      ),
+                      child: const Text(
+                        'LIVE',
+                        style: TextStyle(
+                          color: Color(0xFFDC2626),
+                          fontWeight: FontWeight.w800,
+                          fontSize: 9,
+                        ),
+                      ),
+                    ),
+                  ],
                 ),
-                Text(
-                  'Real-Time Blood Dispatch Service',
-                  style: AppTextStyles.caption.copyWith(color: AppColors.textSecondary),
+                const SizedBox(height: 1),
+                const Text(
+                  'Requester Dashboard',
+                  style: TextStyle(
+                    color: Color(0xFF64748B),
+                    fontWeight: FontWeight.w600,
+                    fontSize: 12,
+                  ),
                 ),
               ],
             ),
@@ -217,9 +243,10 @@ class _RequesterHomeScreenState extends ConsumerState<RequesterHomeScreen> {
           IconButton(
             icon: const Icon(Icons.phone_in_talk, color: AppColors.accentCrimson),
             onPressed: () {
+              PhoneLauncher.makeCall('1990');
               ScaffoldMessenger.of(context).showSnackBar(
                 const SnackBar(
-                  content: Text('National Ambulance: 1990 | NBTS: 011 269 1111'),
+                  content: Text('Dialing 1990 Emergency Ambulance & Blood Dispatch...'),
                   backgroundColor: AppColors.primaryNavy,
                 ),
               );
@@ -536,9 +563,15 @@ class _RequesterHomeScreenState extends ConsumerState<RequesterHomeScreen> {
     final upper = status.toUpperCase();
     if (upper == 'MATCHED' || upper == 'NOTIFIED') {
       activeStep = 1;
-    } else if (upper == 'ACCEPTED' || upper == 'DISPATCHED' || upper == 'IN_TRANSIT') {
+    } else if (upper == 'ACCEPTED' ||
+        upper == 'DONOR_ACCEPTED' ||
+        upper == 'DONOR_ARRIVED' ||
+        upper == 'DISPATCHED' ||
+        upper == 'IN_TRANSIT') {
       activeStep = 2;
-    } else if (upper == 'FULFILLED' || upper == 'COMPLETED') {
+    } else if (upper == 'FULFILLED' ||
+        upper == 'COMPLETED' ||
+        upper == 'HANDOVER_COMPLETED') {
       activeStep = 3;
     }
 
@@ -608,30 +641,5 @@ class _RequesterHomeScreenState extends ConsumerState<RequesterHomeScreen> {
     );
   }
 
-  void _showSignOutDialog(BuildContext context) {
-    showDialog(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        title: const Text('Account Sign Out'),
-        content: const Text('Do you want to log out of the Patient Care Portal?'),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(ctx).pop(),
-            child: const Text('Cancel'),
-          ),
-          TextButton(
-            onPressed: () async {
-              Navigator.of(ctx).pop();
-              final storage = TokenStorage();
-              await storage.clearAll();
-              if (context.mounted) {
-                context.go('/sign-in');
-              }
-            },
-            child: const Text('Sign Out', style: TextStyle(color: AppColors.accentCrimson)),
-          ),
-        ],
-      ),
-    );
-  }
+
 }

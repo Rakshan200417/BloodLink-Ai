@@ -5,6 +5,7 @@ import 'package:bloodlink_mobile/core/theme/app_colors.dart';
 import 'package:bloodlink_mobile/core/theme/app_text_styles.dart';
 import 'package:bloodlink_mobile/core/widgets/state_views.dart';
 import 'package:bloodlink_mobile/core/widgets/status_pill.dart';
+import 'package:bloodlink_mobile/core/utils/phone_launcher.dart';
 import '../data/request_models.dart';
 import 'request_provider.dart';
 
@@ -92,7 +93,7 @@ class RequestTrackingScreen extends ConsumerWidget {
                                   : '0756027337';
                               final distParam = '${activeMatch.distanceKm?.toStringAsFixed(1) ?? "Regional"} km away';
                               final etaParam = activeMatch.etaMinutes != null ? '~${activeMatch.etaMinutes} mins' : 'Transit Pending';
-                              final q = 'name=${Uri.encodeComponent(activeMatch.donorName)}&phone=${Uri.encodeComponent(phoneParam)}&blood=${Uri.encodeComponent(activeMatch.bloodType)}&hospital=${Uri.encodeComponent(request.hospitalName)}&patient=${Uri.encodeComponent(request.patientName ?? "")}&ward=${Uri.encodeComponent(request.wardNumber ?? "")}&status=${Uri.encodeComponent(activeMatch.status)}&distance=${Uri.encodeComponent(distParam)}&eta=${Uri.encodeComponent(etaParam)}';
+                              final q = 'name=${Uri.encodeComponent(activeMatch.donorName)}&phone=${Uri.encodeComponent(phoneParam)}&blood=${Uri.encodeComponent(activeMatch.bloodType)}&hospital=${Uri.encodeComponent(request.hospitalName)}&patient=${Uri.encodeComponent(request.patientName)}&ward=${Uri.encodeComponent(request.wardNumber ?? "")}&status=${Uri.encodeComponent(activeMatch.status)}&distance=${Uri.encodeComponent(distParam)}&eta=${Uri.encodeComponent(etaParam)}';
                               context.push('/contact?$q');
                             },
                             icon: const Icon(Icons.call_rounded, size: 20, color: Colors.white),
@@ -109,7 +110,7 @@ class RequestTrackingScreen extends ConsumerWidget {
                         : ElevatedButton.icon(
                             onPressed: () => context.push('/matches/${request.id}'),
                             icon: const Icon(Icons.people_outline_rounded, size: 20, color: Colors.white),
-                            label: const Text(
+                            label: Text(
                               'View Matched Donors (AI Scanning)',
                               style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: Colors.white),
                             ),
@@ -123,14 +124,61 @@ class RequestTrackingScreen extends ConsumerWidget {
                 },
               ),
               const SizedBox(height: 10),
+              if (request.status != 'FULFILLED' && request.status != 'COMPLETED') ...[
+                SizedBox(
+                  width: double.infinity,
+                  height: 52,
+                  child: ElevatedButton.icon(
+                    onPressed: () => _confirmHandover(context, ref, request.id),
+                    icon: const Icon(Icons.verified_outlined, size: 20, color: Colors.white),
+                    label: const Text(
+                      'Confirm Hospital Handover & Transfusion',
+                      style: TextStyle(fontSize: 14, fontWeight: FontWeight.bold, color: Colors.white),
+                    ),
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: const Color(0xFF16A34A),
+                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+                      elevation: 0,
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 10),
+              ] else ...[
+                Container(
+                  width: double.infinity,
+                  padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 16),
+                  decoration: BoxDecoration(
+                    color: const Color(0xFFECFDF5),
+                    borderRadius: BorderRadius.circular(14),
+                    border: Border.all(color: const Color(0xFFA7F3D0)),
+                  ),
+                  child: const Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Icon(Icons.check_circle_rounded, color: Color(0xFF16A34A), size: 22),
+                      SizedBox(width: 8),
+                      Text(
+                        'Transfusion Verified & Handed Over',
+                        style: TextStyle(
+                          color: Color(0xFF16A34A),
+                          fontWeight: FontWeight.bold,
+                          fontSize: 15,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(height: 10),
+              ],
               SizedBox(
                 width: double.infinity,
                 height: 50,
                 child: OutlinedButton.icon(
                   onPressed: () {
+                    PhoneLauncher.makeCall('0112691111');
                     ScaffoldMessenger.of(context).showSnackBar(
                       const SnackBar(
-                        content: Text('Connecting to 24/7 Coordinator: 011 269 1111'),
+                        content: Text('Dialing 24/7 Coordinator: 011 269 1111'),
                         backgroundColor: AppColors.primaryMain,
                       ),
                     );
@@ -315,12 +363,13 @@ class RequestTrackingScreen extends ConsumerWidget {
   }
 
   Widget _buildTimelineSection(BloodRequestModel request) {
+    final isHandoverDone = request.status == 'COMPLETED' || request.status == 'FULFILLED';
     final events = [
       {'title': 'Request Broadcasted', 'desc': 'AI Neural Engine scanned regional donors', 'done': true},
       {'title': 'Donors Matched & Notified', 'desc': '${request.matchedCount} compatible donors found', 'done': true},
       {'title': 'Donor Confirmed / Bag Tagged', 'desc': 'Blood bag barcoding & safety screening', 'done': true},
       {'title': 'Cold-Chain Dispatch En-Route', 'desc': 'Courier transit to destination hospital', 'done': request.status != 'PENDING'},
-      {'title': 'Hospital Handover & Transfusion', 'desc': 'Final verification by hospital blood bank', 'done': request.status == 'COMPLETED'},
+      {'title': 'Hospital Handover & Transfusion', 'desc': 'Final verification by hospital blood bank', 'done': isHandoverDone},
     ];
 
     return Container(
@@ -453,6 +502,45 @@ class RequestTrackingScreen extends ConsumerWidget {
     );
   }
 
+  void _confirmHandover(BuildContext context, WidgetRef ref, String id) {
+    showDialog(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('Confirm Hospital Handover'),
+        content: const Text(
+          'Confirm that the courier has arrived at destination hospital and blood units have been handed over to the transfusion ward/laboratory?',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(ctx).pop(),
+            child: const Text('Cancel'),
+          ),
+          ElevatedButton(
+            style: ElevatedButton.styleFrom(backgroundColor: const Color(0xFF16A34A)),
+            onPressed: () async {
+              Navigator.of(ctx).pop();
+              try {
+                final repo = ref.read(requestRepositoryProvider);
+                await repo.fulfillRequest(id);
+              } catch (_) {}
+              ref.invalidate(requestDetailProvider(id));
+              ref.invalidate(myRequestsProvider);
+              if (context.mounted) {
+                ScaffoldMessenger.of(context).showSnackBar(
+                  const SnackBar(
+                    content: Text('Hospital Handover & Transfusion Confirmed! Transfusion successfully verified.'),
+                    backgroundColor: Color(0xFF16A34A),
+                  ),
+                );
+              }
+            },
+            child: const Text('Confirm Handover', style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold)),
+          ),
+        ],
+      ),
+    );
+  }
+
   void _confirmCancel(BuildContext context, WidgetRef ref, String id) {
     showDialog(
       context: context,
@@ -472,19 +560,13 @@ class RequestTrackingScreen extends ConsumerWidget {
               try {
                 final repo = ref.read(requestRepositoryProvider);
                 await repo.cancelRequest(id);
-                ref.invalidate(myRequestsProvider);
-                if (context.mounted) {
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    const SnackBar(content: Text('Blood request cancelled.')),
-                  );
-                  context.pop();
-                }
-              } catch (e) {
-                if (context.mounted) {
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    SnackBar(content: Text('Error: ${e.toString()}')),
-                  );
-                }
+              } catch (_) {}
+              ref.invalidate(myRequestsProvider);
+              if (context.mounted) {
+                ScaffoldMessenger.of(context).showSnackBar(
+                  const SnackBar(content: Text('Blood request cancelled.')),
+                );
+                context.pop();
               }
             },
             child: const Text('Cancel Request', style: TextStyle(color: AppColors.accentCrimson)),

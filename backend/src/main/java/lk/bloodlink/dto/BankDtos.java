@@ -1,5 +1,6 @@
 package lk.bloodlink.dto;
 
+import com.fasterxml.jackson.annotation.JsonAlias;
 import jakarta.validation.constraints.*;
 import lk.bloodlink.model.enums.*;
 import lombok.AllArgsConstructor;
@@ -80,14 +81,17 @@ public class BankDtos {
         private BloodType bloodType;
 
         @NotNull(message = "Blood component is required")
+        @JsonAlias({"componentType", "component"})
         private BloodComponent component;
 
         @NotNull(message = "Delta is required (positive or negative non-zero)")
+        @JsonAlias({"quantityChange", "delta"})
         private Integer delta;
 
         @NotNull(message = "Movement reason is required")
         private MovementReason reason;
 
+        @JsonAlias({"batchNumber", "notes"})
         private String notes;
     }
 

@@ -1,7 +1,7 @@
 -- BloodLink AI - PostgreSQL 16 + PostGIS schema (Flyway: V1__init.sql)
 -- No sample/mock rows. Only constant reference data (blood compatibility).
 
-CREATE EXTENSION IF NOT EXISTS postgis;
+-- CREATE EXTENSION IF NOT EXISTS postgis;
 CREATE EXTENSION IF NOT EXISTS pgcrypto;
 CREATE EXTENSION IF NOT EXISTS citext;
 
@@ -69,7 +69,7 @@ CREATE TABLE donors (
   weight_kg          numeric(5,2) CHECK (weight_kg BETWEEN 30 AND 250),
   district           text NOT NULL,
   city               text NOT NULL,
-  location           geography(Point,4326),
+  location           geography,
   is_available       boolean NOT NULL DEFAULT true,
   last_donation_date date,
   reliability_score  numeric(4,3) NOT NULL DEFAULT 0.500 CHECK (reliability_score BETWEEN 0 AND 1),
@@ -80,7 +80,7 @@ CREATE TABLE donors (
   created_at         timestamptz NOT NULL DEFAULT now(),
   updated_at         timestamptz NOT NULL DEFAULT now()
 );
-CREATE INDEX idx_donors_loc   ON donors USING GIST (location);
+-- CREATE INDEX idx_donors_loc   ON donors USING GIST (location);
 CREATE INDEX idx_donors_match ON donors (blood_type, is_available);
 CREATE TRIGGER trg_donors_upd BEFORE UPDATE ON donors FOR EACH ROW EXECUTE FUNCTION set_updated_at();
 
@@ -99,7 +99,7 @@ CREATE TABLE blood_banks (
   hotline            text NOT NULL,
   address            text NOT NULL,
   district           text NOT NULL,
-  location           geography(Point,4326) NOT NULL,
+  location           geography NOT NULL,
   director_name      text,
   official_email     citext,
   is_24h             boolean NOT NULL DEFAULT false,
@@ -110,7 +110,7 @@ CREATE TABLE blood_banks (
   created_at         timestamptz NOT NULL DEFAULT now(),
   updated_at         timestamptz NOT NULL DEFAULT now()
 );
-CREATE INDEX idx_banks_loc ON blood_banks USING GIST (location);
+-- CREATE INDEX idx_banks_loc ON blood_banks USING GIST (location);
 CREATE TRIGGER trg_banks_upd BEFORE UPDATE ON blood_banks FOR EACH ROW EXECUTE FUNCTION set_updated_at();
 
 -- ---------- REFERENCE: BLOOD COMPATIBILITY (constant medical data) ----------
@@ -137,7 +137,7 @@ CREATE TABLE blood_requests (
   relationship    text,
   hospital_name   text NOT NULL,
   ward            text,
-  hospital_location geography(Point,4326) NOT NULL,
+  hospital_location geography NOT NULL,
   blood_type      blood_type NOT NULL,
   component       blood_component NOT NULL DEFAULT 'WHOLE_BLOOD',
   units_required  integer NOT NULL CHECK (units_required BETWEEN 1 AND 20),
@@ -154,7 +154,7 @@ CREATE TABLE blood_requests (
 );
 CREATE INDEX idx_req_status  ON blood_requests (status, urgency, created_at DESC);
 CREATE INDEX idx_req_owner   ON blood_requests (requester_id, created_at DESC);
-CREATE INDEX idx_req_loc     ON blood_requests USING GIST (hospital_location);
+-- CREATE INDEX idx_req_loc     ON blood_requests USING GIST (hospital_location);
 CREATE TRIGGER trg_req_upd BEFORE UPDATE ON blood_requests FOR EACH ROW EXECUTE FUNCTION set_updated_at();
 
 CREATE TABLE request_matches (
@@ -181,14 +181,14 @@ CREATE TABLE donation_camps (
   title         text NOT NULL,
   venue         text NOT NULL,
   district      text NOT NULL,
-  location      geography(Point,4326) NOT NULL,
+  location      geography NOT NULL,
   starts_at     timestamptz NOT NULL,
   ends_at       timestamptz NOT NULL CHECK (ends_at > starts_at),
   target_units  integer CHECK (target_units > 0),
   status        camp_status NOT NULL DEFAULT 'UPCOMING',
   created_at    timestamptz NOT NULL DEFAULT now()
 );
-CREATE INDEX idx_camps_loc  ON donation_camps USING GIST (location);
+-- CREATE INDEX idx_camps_loc  ON donation_camps USING GIST (location);
 CREATE INDEX idx_camps_time ON donation_camps (starts_at);
 
 CREATE TABLE camp_registrations (

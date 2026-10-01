@@ -10,34 +10,73 @@ class SplashScreen extends StatefulWidget {
   State<SplashScreen> createState() => _SplashScreenState();
 }
 
-class _SplashScreenState extends State<SplashScreen> with SingleTickerProviderStateMixin {
+class _SplashScreenState extends State<SplashScreen> with TickerProviderStateMixin {
   late AnimationController _animController;
+  late AnimationController _pulseController;
   late Animation<double> _progressAnim;
   late Animation<double> _pulseAnim;
+  String _statusText = 'Verifying session token...';
+  String _subStatusText = 'Checking biometric and local credentials. Valid session will route directly to live dispatch hub.';
 
   @override
   void initState() {
     super.initState();
+    // 7-second loading animation
     _animController = AnimationController(
       vsync: this,
-      duration: const Duration(milliseconds: 1800),
+      duration: const Duration(seconds: 7),
     );
+
+    // Continuous smooth heartbeat pulse
+    _pulseController = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 1400),
+    )..repeat(reverse: true);
 
     _progressAnim = Tween<double>(begin: 0.0, end: 1.0).animate(
-      CurvedAnimation(parent: _animController, curve: Curves.easeInOutCubic),
-    );
-
-    _pulseAnim = Tween<double>(begin: 0.95, end: 1.05).animate(
       CurvedAnimation(parent: _animController, curve: Curves.easeInOut),
     );
 
+    _pulseAnim = Tween<double>(begin: 0.95, end: 1.06).animate(
+      CurvedAnimation(parent: _pulseController, curve: Curves.easeInOut),
+    );
+
     _animController.forward();
+    _startStatusSequence();
     _checkAuthAndNavigate();
+  }
+
+  void _startStatusSequence() {
+    Future.delayed(const Duration(milliseconds: 2000), () {
+      if (mounted) {
+        setState(() {
+          _statusText = 'Connecting to NBTS Live Mesh...';
+          _subStatusText = 'Establishing real-time dispatch channel to Sri Lanka central blood transfusion network.';
+        });
+      }
+    });
+    Future.delayed(const Duration(milliseconds: 4000), () {
+      if (mounted) {
+        setState(() {
+          _statusText = 'Initializing AI Matching Engine...';
+          _subStatusText = 'Loading donor compatibility weights, location geofence and emergency appeal indices.';
+        });
+      }
+    });
+    Future.delayed(const Duration(milliseconds: 5800), () {
+      if (mounted) {
+        setState(() {
+          _statusText = 'System Ready. Redirecting...';
+          _subStatusText = 'Session authenticated with MOH compliance. Launching user portal.';
+        });
+      }
+    });
   }
 
   @override
   void dispose() {
     _animController.dispose();
+    _pulseController.dispose();
     super.dispose();
   }
 
@@ -46,8 +85,8 @@ class _SplashScreenState extends State<SplashScreen> with SingleTickerProviderSt
     final token = await storage.getAccessToken();
     final role = await storage.getRole();
 
-    // Give user a brief, premium launch feel
-    await Future.delayed(const Duration(milliseconds: 1900));
+    // Exact 7-second premium loading screen
+    await Future.delayed(const Duration(seconds: 7));
     if (!mounted) return;
 
     if (token != null && token.isNotEmpty && role != null) {
@@ -357,9 +396,9 @@ class _SplashScreenState extends State<SplashScreen> with SingleTickerProviderSt
                                   style: TextStyle(fontWeight: FontWeight.w700),
                                 ),
                                 TextSpan(
-                                  text: 'Verifying session token...',
+                                  text: _statusText,
                                   style: TextStyle(
-                                    color: Colors.white.withValues(alpha: 0.75),
+                                    color: Colors.white.withValues(alpha: 0.85),
                                     fontWeight: FontWeight.w400,
                                   ),
                                 ),
@@ -370,7 +409,7 @@ class _SplashScreenState extends State<SplashScreen> with SingleTickerProviderSt
                       ),
                       const SizedBox(height: 6),
                       Text(
-                        'Checking biometric and local credentials. Valid session will route directly to live dispatch hub.',
+                        _subStatusText,
                         style: AppTextStyles.caption.copyWith(
                           color: Colors.white.withValues(alpha: 0.8),
                           height: 1.3,

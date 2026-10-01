@@ -322,9 +322,13 @@ public class AuthService {
 
         String rejectionReason = null;
         if (user.getRole() == UserRole.BLOOD_BANK) {
-            Optional<BloodBank> bank = bloodBankRepository.findByUserId(user.getId());
-            if (bank.isPresent()) {
-                rejectionReason = bank.get().getRejectionReason();
+            try {
+                Optional<BloodBank> bank = bloodBankRepository.findByUserId(user.getId());
+                if (bank.isPresent()) {
+                    rejectionReason = bank.get().getRejectionReason();
+                }
+            } catch (Exception e) {
+                log.warn("Could not retrieve blood bank profile during login: {}", e.getMessage());
             }
         }
 

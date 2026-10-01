@@ -44,6 +44,25 @@ class _DonorProfileScreenState extends ConsumerState<DonorProfileScreen> {
 
     return Scaffold(
       backgroundColor: AppColors.backgroundLight,
+      bottomNavigationBar: NavigationBar(
+        selectedIndex: 4,
+        backgroundColor: Colors.white,
+        elevation: 4,
+        onDestinationSelected: (idx) {
+          if (idx == 0) context.go('/donor');
+          if (idx == 1) context.push('/donor/alerts');
+          if (idx == 2) context.push('/donor/eligibility');
+          if (idx == 3) context.push('/donor/history');
+          if (idx == 4) return;
+        },
+        destinations: const [
+          NavigationDestination(icon: Icon(Icons.home_outlined), selectedIcon: Icon(Icons.home_rounded), label: 'Home'),
+          NavigationDestination(icon: Icon(Icons.notifications_outlined), selectedIcon: Icon(Icons.notifications_rounded), label: 'Alerts'),
+          NavigationDestination(icon: Icon(Icons.water_drop_outlined), selectedIcon: Icon(Icons.water_drop_rounded), label: 'Donate'),
+          NavigationDestination(icon: Icon(Icons.history_outlined), selectedIcon: Icon(Icons.history_rounded), label: 'History'),
+          NavigationDestination(icon: Icon(Icons.person_outline), selectedIcon: Icon(Icons.person_rounded), label: 'Profile'),
+        ],
+      ),
       appBar: AppBar(
         title: const Text('Donor Profile & Settings'),
         backgroundColor: Colors.white,

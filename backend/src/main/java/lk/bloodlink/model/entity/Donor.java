@@ -4,6 +4,7 @@ import jakarta.persistence.*;
 import lk.bloodlink.model.enums.BloodType;
 import lombok.*;
 import org.hibernate.annotations.CreationTimestamp;
+import org.hibernate.annotations.Type;
 import org.hibernate.annotations.UpdateTimestamp;
 import org.locationtech.jts.geom.Coordinate;
 import org.locationtech.jts.geom.GeometryFactory;
@@ -67,6 +68,7 @@ public class Donor implements Persistable<UUID> {
     private String city;
 
     @Column(name = "location", columnDefinition = "geography")
+    @Type(GeographyPointType.class)
     private Point location;
 
     @Column(name = "is_available", nullable = false)

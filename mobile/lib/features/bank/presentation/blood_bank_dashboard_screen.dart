@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import 'package:bloodlink_mobile/core/storage/token_storage.dart';
 import 'package:bloodlink_mobile/core/theme/app_colors.dart';
 import 'package:bloodlink_mobile/core/theme/app_text_styles.dart';
+import 'package:bloodlink_mobile/core/widgets/bloodlink_logo.dart';
 import 'package:bloodlink_mobile/core/widgets/custom_button.dart';
 import 'package:bloodlink_mobile/core/widgets/state_views.dart';
 import 'package:bloodlink_mobile/core/widgets/status_pill.dart';
@@ -20,9 +21,37 @@ class BloodBankDashboardScreen extends ConsumerWidget {
     return Scaffold(
       backgroundColor: AppColors.backgroundLight,
       appBar: AppBar(
-        title: const Text('NBTS Clinical Dashboard'),
         backgroundColor: Colors.white,
-        elevation: 0,
+        elevation: 0.5,
+        titleSpacing: 16,
+        title: Row(
+          children: [
+            const BloodLinkLogo(size: 38),
+            const SizedBox(width: 12),
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const Text(
+                  'BloodLink AI',
+                  style: TextStyle(
+                    fontSize: 16,
+                    fontWeight: FontWeight.w900,
+                    letterSpacing: -0.3,
+                    color: Color(0xFF0F172A),
+                  ),
+                ),
+                Text(
+                  'Hospital Blood Bank Dashboard',
+                  style: TextStyle(
+                    fontSize: 11,
+                    fontWeight: FontWeight.w600,
+                    color: Colors.grey.shade600,
+                  ),
+                ),
+              ],
+            ),
+          ],
+        ),
         actions: [
           IconButton(
             icon: const Icon(Icons.refresh, color: AppColors.primaryNavy),

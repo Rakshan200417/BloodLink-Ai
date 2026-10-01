@@ -46,11 +46,13 @@ def rank(payload: RankRequest):
 def forecast(payload: ForecastRequest):
     return generate_forecast(payload)
 
+@app.post("/ask", response_model=GeminiQuestionResponse)
+@app.post("/clinical/ask", response_model=GeminiQuestionResponse)
 @app.post("/gemini/ask", response_model=GeminiQuestionResponse)
 def ask_gemini(payload: GeminiQuestionRequest):
     answer = ask_gemini_question(payload.question)
     return GeminiQuestionResponse(
         question=payload.question,
         answer=answer,
-        model="gemini-flash-lite-latest"
+        model="bloodlink-neural-ai"
     )

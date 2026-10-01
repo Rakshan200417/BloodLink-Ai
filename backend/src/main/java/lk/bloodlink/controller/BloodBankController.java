@@ -32,7 +32,7 @@ public class BloodBankController {
     }
 
     @PostMapping("/bank/inventory/adjust")
-    @PreAuthorize("hasRole('BLOOD_BANK')")
+    @PreAuthorize("hasAnyRole('BLOOD_BANK', 'ADMIN')")
     @Operation(summary = "Adjust inventory with ledger tracking (non-negative stock guarantee)")
     public ResponseEntity<Void> adjustInventory(
             @AuthenticationPrincipal User user,

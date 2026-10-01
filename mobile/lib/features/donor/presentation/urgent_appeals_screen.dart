@@ -22,6 +22,7 @@ class _UrgentAppealsScreenState extends ConsumerState<UrgentAppealsScreen> {
   String _selectedBloodFilter = 'ALL';
   String _selectedUrgencyFilter = 'ALL';
   double _maxDistanceKm = 50.0;
+  final Set<String> _acceptedAppealIds = {};
 
   @override
   Widget build(BuildContext context) {
@@ -29,6 +30,25 @@ class _UrgentAppealsScreenState extends ConsumerState<UrgentAppealsScreen> {
 
     return Scaffold(
       backgroundColor: AppColors.backgroundLight,
+      bottomNavigationBar: NavigationBar(
+        selectedIndex: 1,
+        backgroundColor: Colors.white,
+        elevation: 4,
+        onDestinationSelected: (idx) {
+          if (idx == 0) context.go('/donor');
+          if (idx == 1) return;
+          if (idx == 2) context.push('/donor/eligibility');
+          if (idx == 3) context.push('/donor/history');
+          if (idx == 4) context.push('/donor/profile');
+        },
+        destinations: const [
+          NavigationDestination(icon: Icon(Icons.home_outlined), selectedIcon: Icon(Icons.home_rounded), label: 'Home'),
+          NavigationDestination(icon: Icon(Icons.notifications_outlined), selectedIcon: Icon(Icons.notifications_rounded), label: 'Alerts'),
+          NavigationDestination(icon: Icon(Icons.water_drop_outlined), selectedIcon: Icon(Icons.water_drop_rounded), label: 'Donate'),
+          NavigationDestination(icon: Icon(Icons.history_outlined), selectedIcon: Icon(Icons.history_rounded), label: 'History'),
+          NavigationDestination(icon: Icon(Icons.person_outline), selectedIcon: Icon(Icons.person_rounded), label: 'Profile'),
+        ],
+      ),
       appBar: AppBar(
         title: const Text('Urgent Blood Appeals'),
         backgroundColor: Colors.white,
@@ -61,6 +81,9 @@ class _UrgentAppealsScreenState extends ConsumerState<UrgentAppealsScreen> {
               ),
               data: (appeals) {
                 final filtered = appeals.where((appeal) {
+                  if (_acceptedAppealIds.contains(appeal.id)) {
+                    return false;
+                  }
                   if (_selectedBloodFilter != 'ALL' &&
                       appeal.bloodType != _selectedBloodFilter) {
                     return false;
@@ -474,10 +497,14 @@ class _UrgentAppealsScreenState extends ConsumerState<UrgentAppealsScreen> {
                                 matchId: appeal.id,
                                 etaMinutes: selectedEta,
                               );
+                              setState(() {
+                                _acceptedAppealIds.add(appeal.id);
+                              });
+                              ref.invalidate(nearbyAppealsProvider);
                               if (context.mounted) {
                                 ScaffoldMessenger.of(context).showSnackBar(
                                   const SnackBar(
-                                    content: Text('Donation confirmed! Navigating to live dispatch.'),
+                                    content: Text('Donation confirmed! Request moved to accepted status.'),
                                     backgroundColor: AppColors.successGreen,
                                   ),
                                 );

@@ -4,6 +4,7 @@ import jakarta.persistence.*;
 import lk.bloodlink.model.enums.CampStatus;
 import lombok.*;
 import org.hibernate.annotations.CreationTimestamp;
+import org.hibernate.annotations.Type;
 import org.locationtech.jts.geom.Coordinate;
 import org.locationtech.jts.geom.GeometryFactory;
 import org.locationtech.jts.geom.Point;
@@ -39,6 +40,7 @@ public class DonationCamp {
     private String district;
 
     @Column(name = "location", columnDefinition = "geography", nullable = false)
+    @Type(GeographyPointType.class)
     private Point location;
 
     @Column(name = "starts_at", nullable = false)
