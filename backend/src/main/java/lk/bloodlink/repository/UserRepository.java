@@ -15,6 +15,8 @@ public interface UserRepository extends JpaRepository<User, UUID> {
     @Query("SELECT u FROM User u WHERE u.email = :email")
     Optional<User> findByEmailIgnoreCase(@Param("email") String email);
 
+    Optional<User> findByEmail(String email);
+
     Optional<User> findByPhone(String phone);
     Optional<User> findByFirebaseUid(String firebaseUid);
 
